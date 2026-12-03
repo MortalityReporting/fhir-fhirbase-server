@@ -17,7 +17,7 @@ http://www.apache.org/licenses/LICENSE-2.0
 	<groupId>edu.gatech.chai</groupId>
 	<artifactId>fhir-fhirbase-server</artifactId>
 	<packaging>war</packaging>
-	<version>2.3.2</version>
+	<version>2.4.0</version>
 
 	<name>RESTful Server for FHIRBase</name>
 
@@ -54,6 +54,8 @@ http://www.apache.org/licenses/LICENSE-2.0
 		<project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
 		<ebay_cors_filter_version>1.0.1</ebay_cors_filter_version>
 		<ucum_version>1.0.9</ucum_version>
+		<junit_version>5.12.2</junit_version>
+		<testcontainers_version>2.0.2</testcontainers_version>
 	</properties>
 
 	<dependencies>
@@ -349,6 +351,20 @@ http://www.apache.org/licenses/LICENSE-2.0
 			<version>5.0.1</version>
 		</dependency>
 
+		<dependency>
+			<groupId>org.junit.jupiter</groupId>
+			<artifactId>junit-jupiter</artifactId>
+			<version>${junit_version}</version>
+			<scope>test</scope>
+		</dependency>
+		<!-- GenericContainer is sufficient; no Testcontainers PostgreSQL module is needed. -->
+		<dependency>
+			<groupId>org.testcontainers</groupId>
+			<artifactId>testcontainers</artifactId>
+			<version>${testcontainers_version}</version>
+			<scope>test</scope>
+		</dependency>
+
 	</dependencies>
 
 	<build>
@@ -410,5 +426,33 @@ http://www.apache.org/licenses/LICENSE-2.0
 			</plugin>
 		</plugins>
 	</build>
+
+	<profiles>
+		<profile>
+			<id>postgres-integration-tests</id>
+			<build>
+				<plugins>
+					<plugin>
+						<groupId>org.apache.maven.plugins</groupId>
+						<artifactId>maven-failsafe-plugin</artifactId>
+						<version>3.5.3</version>
+						<configuration>
+							<includes>
+								<include>**/*IT.java</include>
+							</includes>
+						</configuration>
+						<executions>
+							<execution>
+								<goals>
+									<goal>integration-test</goal>
+									<goal>verify</goal>
+								</goals>
+							</execution>
+						</executions>
+					</plugin>
+				</plugins>
+			</build>
+		</profile>
+	</profiles>
 
 </project>

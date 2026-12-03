@@ -21,17 +21,20 @@
 	<context:property-placeholder
 		location="classpath:application.properties" />
 
- 	<bean id="hikariConfig" class="com.zaxxer.hikari.HikariConfig">  
-    	<property name="poolName" value="springHikariCP" />
+  	<bean id="hikariConfig" class="com.zaxxer.hikari.HikariConfig">  
+     	<property name="poolName" value="springHikariCP" />
 	    <property name="connectionTestQuery" value="SELECT 1" />
-      	<property name="dataSourceClassName" value="org.postgresql.ds.PGSimpleDataSource" />  
+	    <!-- Allow the application startup initializer to wait for PostgreSQL. -->
+	    <property name="initializationFailTimeout" value="-1" />
+       	<property name="dataSourceClassName" value="org.postgresql.ds.PGSimpleDataSource" />  
     	<property name="maximumPoolSize" value="${jdbc.poolsize}" />
 	    <property name="idleTimeout" value="30000" />
     	<property name="dataSourceProperties" >
         	<props>
-            	<prop key="url">${jdbc.url}</prop>
-            	<prop key="user">${jdbc.username}</prop>
-            	<prop key="password">${jdbc.password}</prop>
+             	<prop key="url">${jdbc.url}</prop>
+             	<prop key="user">${jdbc.username}</prop>
+             	<prop key="password">${jdbc.password}</prop>
+	             	<prop key="currentSchema">public</prop>
         	</props>
       	</property>  
 	</bean>  

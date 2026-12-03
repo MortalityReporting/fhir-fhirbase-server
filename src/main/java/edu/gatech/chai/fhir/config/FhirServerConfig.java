@@ -23,6 +23,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.ComponentScans;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.DependsOn;
 import org.springframework.context.annotation.ImportResource;
 import org.springframework.scheduling.annotation.EnableScheduling;
 import org.springframework.transaction.annotation.EnableTransactionManagement;
@@ -33,9 +34,8 @@ import edu.gatech.chai.fhironfhirbase.database.DatabaseConfigurationImpl;
 @Configuration
 @EnableScheduling
 @EnableTransactionManagement
-@ComponentScans(value = { 
-		@ComponentScan("edu.gatech.chai.fhironfhirbase.database"),
-		@ComponentScan("edu.gatech.chai.fhironfhirbase.provider"),
+	@ComponentScans(value = { 
+			@ComponentScan("edu.gatech.chai.fhironfhirbase.provider"),
 		@ComponentScan("edu.gatech.chai.fhironfhirbase.operation"),
 		@ComponentScan("edu.gatech.chai.fhir.config"),
 		@ComponentScan("edu.gatech.chai.r4.security") })
@@ -54,6 +54,7 @@ public class FhirServerConfig {
 //	}
 
 	@Bean()
+	@DependsOn("fhirbaseSchemaInitializer")
 	public DatabaseConfiguration databaseConfiguration() {
 		DatabaseConfigurationImpl databaseConfiguration = new DatabaseConfigurationImpl();
 
@@ -66,6 +67,20 @@ public class FhirServerConfig {
 			databaseConfiguration.setSqlRenderTargetDialect("postgresql");
 
 		return databaseConfiguration;
+	}
+
+	@Bean(initMethod = "initialize")
+	@DependsOn("dataSource")
+	public FhirbaseSchemaInitializer fhirbaseSchemaInitializer(DataSource dataSource,
+			@Value("${jdbc.url}") String jdbcUrl,
+			@Value("${jdbc.username}") String username,
+			@Value("${jdbc.password}") String password,
+			@Value("${fhirbase.startup.max-wait-ms:60000}") long maxWaitMillis,
+			@Value("${fhirbase.startup.retry-delay-ms:2000}") long retryDelayMillis,
+			@Value("${fhirbase.startup.connect-timeout-seconds:5}") int connectTimeoutSeconds,
+			@Value("${fhirbase.startup.post-timeout-retry-delay-ms:2000}") long postTimeoutRetryDelayMillis) {
+		return new FhirbaseSchemaInitializer(dataSource, jdbcUrl, username, password,
+				maxWaitMillis, retryDelayMillis, connectTimeoutSeconds, postTimeoutRetryDelayMillis);
 	}
 
 	@Value("${server.version}")
